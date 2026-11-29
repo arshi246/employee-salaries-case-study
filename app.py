@@ -1,10 +1,12 @@
-"""SF Salaries - local-only portfolio case study (Streamlit, single page).
+"""SF Salaries - portfolio case study (Streamlit, single page).
 
 Run locally (the bundled .streamlit/config.toml already binds to 127.0.0.1):
 
     streamlit run app.py
 
-Local-only by project policy: no network exposure, hosting, or publication.
+Published by the author: code at https://github.com/arshi246/employee-salaries-case-study
+with a hosted demo on Streamlit Community Cloud. The raw dataset is never
+bundled; local runs bind to 127.0.0.1 via .streamlit/config.toml.
 
 Performance model:
 - The first screen (hero, summary, reviewed benchmark, data-quality facts,
@@ -763,7 +765,7 @@ st.markdown(H(f"""
     benchmark where the simple baseline won - and why that is the right call.</p>
     <div class="hero-badges">
       <span class="badge">Educational</span>
-      <span class="badge">Local only</span>
+      <span class="badge">Open source</span>
       <span class="badge">Exploratory evaluation</span>
     </div>
     <span class="verdict"><span class="tick">&#10003;</span>Verdict: retain the baseline</span>
@@ -790,7 +792,8 @@ st.markdown(H("""
   <a href="#methodology-limitations" target="_self">Methodology</a>
 </div>
 <p class="disclaimer">Educational portfolio project. Analytical findings about a historical public
-dataset - not HR, legal, or financial advice. Local-only app; not published.</p>
+dataset - not HR, legal, or financial advice. The hosted demo shows reviewed
+aggregate results only; the raw dataset is never bundled.</p>
 """), unsafe_allow_html=True)
 
 
@@ -910,7 +913,7 @@ if not st.session_state.demo_loaded:
     st.caption("Models are fitted only when you load the demo (one CSV read, cached for the session).")
 else:
     if not RAW_DATA_PATH.exists():
-        st.error(f"'{RAW_DATA_PATH}' was not found next to app.py; the demo needs it locally.")
+        st.info("The interactive demo fits its models from the Kaggle 'Salaries.csv', which is never bundled with the hosted demo. To try it, follow the local-run steps in the GitHub README.")
     else:
         with st.spinner("Preparing demo systems (2011-2012 training data only)..."):
             art = build_session_artifacts(*file_signature())
@@ -1003,7 +1006,7 @@ if not st.session_state.details_loaded:
                "2014 pay rows are skipped at parse time; guards fail closed.")
 else:
     if not RAW_DATA_PATH.exists():
-        st.error(f"'{RAW_DATA_PATH}' was not found next to app.py; the detail sections need it locally.")
+        st.info("These detail charts are computed from the Kaggle 'Salaries.csv', which is never bundled with the hosted demo. To explore them, follow the local-run steps in the GitHub README.")
     else:
         with st.spinner("Loading development data (fail-closed, 2011-2013 only)..."):
             art = build_session_artifacts(*file_signature())
@@ -1186,6 +1189,8 @@ Data: <a href="https://www.kaggle.com/datasets/kaggle/sf-salaries" target="_blan
 - dataset created and owned by its Kaggle publisher, not the project author.<br>
 Author: <a href="https://www.linkedin.com/in/arshi-n" target="_blank" rel="noopener">Arshi Nisar</a>
 - project analysis and dashboard.<br>
-Local-only educational project - not published. Not HR, legal, or financial advice.
+Code: <a href="https://github.com/arshi246/employee-salaries-case-study" target="_blank" rel="noopener">GitHub repository</a>
+&middot; Live demo: <a href="https://employee-salaries-case-study.streamlit.app/" target="_blank" rel="noopener">employee-salaries-case-study.streamlit.app</a><br>
+Educational project - the hosted demo shows reviewed aggregate results only; the raw dataset is never bundled. Not HR, legal, or financial advice.
 </div>
 """), unsafe_allow_html=True)

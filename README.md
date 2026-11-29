@@ -1,7 +1,7 @@
 # SF Salaries — An Evidence-Gated Payroll Data Analysis and Baseline-vs-Model Benchmark
 
-**Project author / analyst:** Arshi Nisar
-**Status:** Draft — not published. Public release is pending the author's final license verification and explicit approval.
+**Project author / analyst:** [Arshi Nisar](https://www.linkedin.com/in/arshi-n)
+**Status:** Published by the author — [Live demo](https://employee-salaries-case-study.streamlit.app/) · [Source code (GitHub)](https://github.com/arshi246/employee-salaries-case-study). The raw dataset and all employee-level data remain unpublished and are never redistributed.
 
 **Dataset attribution (separate from project authorship):** This project analyzes the public "SF Salaries" dataset published on Kaggle (`kaggle/sf-salaries`), containing San Francisco city employee compensation records for 2011–2014. The dataset page displays a **CC0: Public Domain** license (to be re-verified before any release). The project author did **not** create and does **not** own the dataset. The raw CSV is **not** included in this repository and must be downloaded from Kaggle directly (login required).
 
@@ -87,7 +87,7 @@ On the primary metric, the simple per-normalized-title median (B1) beat the Ridg
 
 ## 6. Interactive dashboard (local-only companion)
 
-`app.py` is a single-page Streamlit case study of the reviewed results: hero summary with the "retain the baseline" verdict, a Fold 2 scoreboard, KPI cards, an interactive benchmark chart (Altair, hover tooltips), a hypothetical prediction demo, and the data-quality/methodology story. Run it with `streamlit run app.py`; the bundled `.streamlit/config.toml` binds it to `127.0.0.1` (local-only — public hosting and release are not authorized).
+`app.py` is a single-page Streamlit case study of the reviewed results: hero summary with the "retain the baseline" verdict, a Fold 2 scoreboard, KPI cards, an interactive benchmark chart (Altair, hover tooltips), a hypothetical prediction demo, and the data-quality/methodology story. Run it locally with `streamlit run app.py` (the bundled `.streamlit/config.toml` binds local runs to `127.0.0.1`). A hosted demo runs at https://employee-salaries-case-study.streamlit.app/ — since the dataset is never bundled, the demo and detail sections there show a notice instead of data; full interactivity requires the local setup with the Kaggle CSV. The `.python-version` file pins the cloud build to Python 3.13, matching the verified local version.
 
 **Content policy:** frozen reviewed scores (including the 2014 evaluation) are displayed as fixed constants and never recomputed. Development-detail charts and the demo load only on an explicit button click; both share one cached CSV read (cache keyed by file size + modification time; the raw DataFrame itself is never cached, and nothing is written to disk).
 
@@ -118,25 +118,7 @@ On the primary metric, the simple per-normalized-title median (B1) beat the Ridg
 
 See `ENVIRONMENT.md`. Summary: download `Salaries.csv` from the Kaggle dataset page (login required), place it in the project root next to the notebooks, run `cleaning.ipynb` top-to-bottom, then `modeling.ipynb` top-to-bottom. Seed 42 is set where relevant; current pipelines are deterministic. The dashboard is optional: `streamlit run app.py` from the project root (localhost-only via `.streamlit/config.toml`).
 
-### Quick start (Windows / PowerShell)
-
-```powershell
-# 1) Create the virtual environment once (uses your installed Python 3.13.7)
-python -m venv .venv
-
-# 2) Activate it (run this in every new terminal)
-.\.venv\Scripts\Activate.ps1
-
-# 3) Install the pinned dependencies once
-pip install -r requirements.txt
-
-# 4) Run the notebooks in VS Code (select the .venv interpreter), or launch the dashboard:
-streamlit run app.py
-```
-
-The app binds to `127.0.0.1` via `.streamlit/config.toml` (local-only). `Salaries.csv` must be downloaded from Kaggle separately and placed in the project root; it is never committed or distributed.
-
 ## 10. License and publication status
 
-- Dataset: CC0: Public Domain as displayed on the Kaggle page; to be re-verified before any public release. The raw CSV and any employee-level data are never redistributed through this project.
-- Project publication: **not yet approved.** Nothing has been published or released.
+- Dataset: CC0: Public Domain as displayed on the Kaggle page. The raw CSV and any employee-level data are never redistributed through this project — the repository and the hosted demo contain code and reviewed aggregate results only.
+- Project publication: **published by the author (November 2026)** — source code at https://github.com/arshi246/employee-salaries-case-study and a hosted demo at https://employee-salaries-case-study.streamlit.app/.
