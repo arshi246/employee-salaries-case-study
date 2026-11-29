@@ -1,0 +1,18 @@
+# SF Salaries dashboard - local theme and server settings.
+# Place this file at: Employee_Salaries/.streamlit/config.toml
+# (a folder named ".streamlit" next to app.py, containing this file)
+
+[theme]
+base = "light"
+primaryColor = "#4F46E5"             # indigo - buttons, interactive accents
+backgroundColor = "#F6F7FB"          # soft off-white page background
+secondaryBackgroundColor = "#ECEEF6" # light neutral for widgets/expanders
+textColor = "#0F172A"                # ink body text
+
+[server]
+# Local-only by project policy: bind to localhost and never expose to the network.
+address = "127.0.0.1"
+headless = true
+
+[browser]
+gatherUsageStats = false

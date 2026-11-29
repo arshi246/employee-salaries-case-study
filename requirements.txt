@@ -1,0 +1,13 @@
+# SF Salaries project - pinned dependencies (all versions verified on the
+# author's machine: Python 3.13.7, Windows 10 Pro).
+# Install inside the project's virtual environment:  pip install -r requirements.txt
+
+pandas==2.3.2
+numpy==2.3.2
+scikit-learn==1.7.2
+matplotlib==3.10.6
+streamlit==1.66.1
+altair==6.3.0
+
+# Needed only to run the .ipynb notebooks inside VS Code (no full Jupyter install required)
+ipykernel
