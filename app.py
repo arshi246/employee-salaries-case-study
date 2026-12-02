@@ -36,6 +36,7 @@ demo/notebook parity are design targets; none is claimed as verified until
 actually checked. Nothing here is an observed salary or HR advice.
 """
 
+import json
 import os
 from pathlib import Path
 
@@ -51,6 +52,9 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 # ----------------------------- Configuration -------------------------------
 
 RAW_DATA_PATH = Path("Salaries.csv")
+ASSETS_DIR = Path("assets")                   # bundled privacy-safe aggregates (hosted demo)
+ASSETS_AGG = ASSETS_DIR / "aggregates.json"
+ASSETS_MODEL = ASSETS_DIR / "m1_model.joblib"
 ALLOWED_COLUMNS = ["Year", "JobTitle", "BasePay", "OvertimePay", "OtherPay", "Benefits"]
 
 DEV_YEARS = [2011, 2012, 2013]
@@ -374,6 +378,67 @@ def build_session_artifacts(file_size: int, file_mtime: int):
         "n_train": len(train),
     }
     return art
+
+
+
+@st.cache_resource(show_spinner=False)
+def load_bundled_artifacts():
+    """Hosted-demo mode: reconstruct the reviewed privacy-safe aggregates and
+    the frozen demo systems from bundled assets. No raw data is involved -
+    assets are generated locally by export_demo_assets.py and contain only
+    aggregate tables, histogram bin counts, $100-rounded per-title medians
+    (>= 100 training records each), and fitted model coefficients."""
+    try:
+        payload = json.loads(ASSETS_AGG.read_text())
+    except Exception as exc:
+        return {"error": f"Bundled aggregates could not be read ({exc})."}
+
+    def as_df(key, index_col):
+        return pd.DataFrame(payload[key]).set_index(index_col)
+
+    art = {
+        "n_dev": payload["n_dev"],
+        "stats": as_df("stats", "column"),
+        "signs": as_df("signs", "column"),
+        "iqr": as_df("iqr", "column"),
+        "histograms": payload["histograms"],
+        "by_year": as_df("by_year", "Year"),
+        "box_df": pd.DataFrame(payload["box_df"]),
+        "top_titles": as_df("top_titles", "JobTitle"),
+        "suppressed_titles": payload["suppressed_titles"],
+        "casing": as_df("casing", "stored label"),
+        "source": "bundled",
+    }
+    try:
+        import joblib
+        m1 = joblib.load(ASSETS_MODEL)
+    except Exception as exc:
+        return {"error": f"Bundled demo model could not be loaded ({exc})."}
+    d = payload["demo"]
+    art["demo"] = {
+        "eligible_titles": d["eligible_titles"],
+        "medians_all": d["medians"],
+        "support": d["support"],
+        "m1": m1,
+        "n_train": d["n_train"],
+    }
+    return art
+
+
+def get_artifacts():
+    """Prefer the live local CSV (fail-closed loader); otherwise fall back to
+    the bundled privacy-safe assets used by the hosted demo."""
+    if RAW_DATA_PATH.exists():
+        art = build_session_artifacts(*file_signature())
+        if "error" not in art:
+            art["source"] = "live"
+        return art
+    if ASSETS_AGG.exists() and ASSETS_MODEL.exists():
+        return load_bundled_artifacts()
+    return {"error": (
+        "Neither the local Kaggle 'Salaries.csv' nor the bundled 'assets/' files "
+        "were found. See the GitHub README for setup steps."
+    )}
 
 
 def run_parity_check(file_size: int, file_mtime: int):
@@ -912,11 +977,11 @@ if not st.session_state.demo_loaded:
               on_click=lambda: st.session_state.update(demo_loaded=True))
     st.caption("Models are fitted only when you load the demo (one CSV read, cached for the session).")
 else:
-    if not RAW_DATA_PATH.exists():
-        st.info("The interactive demo fits its models from the Kaggle 'Salaries.csv', which is never bundled with the hosted demo. To try it, follow the local-run steps in the GitHub README.")
+    if not (RAW_DATA_PATH.exists() or (ASSETS_AGG.exists() and ASSETS_MODEL.exists())):
+        st.info("The interactive demo needs either the local Kaggle 'Salaries.csv' or the bundled 'assets/' files. See the GitHub README for setup steps.")
     else:
         with st.spinner("Preparing demo systems (2011-2012 training data only)..."):
-            art = build_session_artifacts(*file_signature())
+            art = get_artifacts()
         if "error" in art:
             st.error(art["error"])
         else:
@@ -994,7 +1059,8 @@ with st.expander("More reviewed quality facts"):
 section("05 &middot; Under the hood", "Explore the data", "explore-the-data")
 st.markdown(
     "Development-period detail (2011-2013 only), re-rendered from the approved notebook "
-    "computations via the fail-closed two-pass loader. Loads only on request."
+    "computations - from the local CSV (fail-closed loader) or, on the hosted demo, "
+    "from bundled privacy-safe aggregates. Loads only on request."
 )
 
 if "details_loaded" not in st.session_state:
@@ -1005,11 +1071,11 @@ if not st.session_state.details_loaded:
     st.caption("One CSV read, shared with the demo and cached for the session. "
                "2014 pay rows are skipped at parse time; guards fail closed.")
 else:
-    if not RAW_DATA_PATH.exists():
-        st.info("These detail charts are computed from the Kaggle 'Salaries.csv', which is never bundled with the hosted demo. To explore them, follow the local-run steps in the GitHub README.")
+    if not (RAW_DATA_PATH.exists() or (ASSETS_AGG.exists() and ASSETS_MODEL.exists())):
+        st.info("These detail charts need either the local Kaggle 'Salaries.csv' or the bundled 'assets/' files. See the GitHub README for setup steps.")
     else:
-        with st.spinner("Loading development data (fail-closed, 2011-2013 only)..."):
-            art = build_session_artifacts(*file_signature())
+        with st.spinner("Loading development detail (2011-2013)..."):
+            art = get_artifacts()
         if "error" in art:
             st.error(art["error"])
         else:
@@ -1018,6 +1084,10 @@ else:
                 "nearest $100; exact minimum, maximum, and mode are intentionally not shown; "
                 "every histogram bin and displayed group covers at least 100 records."
             )
+            source_note = ("local CSV via the fail-closed two-pass loader"
+                           if art.get("source") == "live"
+                           else "bundled privacy-safe aggregates (no raw data)")
+            st.caption(f"Data source for this section: {source_note}.")
             tab_dist, tab_years, tab_stats = st.tabs(
                 ["Distributions", "Years & job titles", "Statistics"])
 

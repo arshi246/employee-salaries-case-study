@@ -22,7 +22,8 @@ This framing is deliberately **retrospective and exploratory**. The file's docum
 | `cleaning.ipynb` | Read-only data understanding: schema, missingness, duplicates, univariate profiling, diagnostics. Never modifies the CSV. |
 | `modeling.ipynb` | Separate notebook: frozen feature policy, forward-chaining development folds, baselines vs Ridge, one-time 2014 exploratory temporal evaluation. |
 | `app.py` | Local-only Streamlit dashboard: single-page portfolio case study presenting the reviewed results (see Section 6). |
-| `.streamlit/config.toml` | Dashboard theme plus `server.address = "127.0.0.1"` so the app binds to localhost only. |
+| `.streamlit/config.toml` | Dashboard theme plus `server.address = "127.0.0.1"` for localhost-bound local runs. |
+| `export_demo_assets.py` | Local script that generates `assets/` (privacy-safe aggregates + frozen demo model) so the hosted demo works without the raw dataset. |
 | `README.md` | This document. |
 | `ENVIRONMENT.md` | Verified environment versions and reproduction steps. |
 
@@ -87,7 +88,7 @@ On the primary metric, the simple per-normalized-title median (B1) beat the Ridg
 
 ## 6. Interactive dashboard (local-only companion)
 
-`app.py` is a single-page Streamlit case study of the reviewed results: hero summary with the "retain the baseline" verdict, a Fold 2 scoreboard, KPI cards, an interactive benchmark chart (Altair, hover tooltips), a hypothetical prediction demo, and the data-quality/methodology story. Run it locally with `streamlit run app.py` (the bundled `.streamlit/config.toml` binds local runs to `127.0.0.1`). A hosted demo runs at https://employee-salaries-case-study.streamlit.app/ — since the dataset is never bundled, the demo and detail sections there show a notice instead of data; full interactivity requires the local setup with the Kaggle CSV. The `.python-version` file pins the cloud build to Python 3.13, matching the verified local version.
+`app.py` is a single-page Streamlit case study of the reviewed results: hero summary with the "retain the baseline" verdict, a Fold 2 scoreboard, KPI cards, an interactive benchmark chart (Altair, hover tooltips), a hypothetical prediction demo, and the data-quality/methodology story. Run it locally with `streamlit run app.py` (the bundled `.streamlit/config.toml` binds local runs to `127.0.0.1`). A hosted demo runs at https://employee-salaries-case-study.streamlit.app/ — the raw dataset is never bundled; instead, `export_demo_assets.py` (run locally) writes `assets/` containing only privacy-safe reviewed aggregates ($100-rounded tables, ≥100-record histogram bins, per-title medians for ≥100-record titles) plus the frozen demo model's coefficients, so the hosted demo is fully interactive without any raw data. With the local CSV present, the app computes everything live via the fail-closed loader instead. The `.python-version` file pins the cloud build to Python 3.13, matching the verified local version.
 
 **Content policy:** frozen reviewed scores (including the 2014 evaluation) are displayed as fixed constants and never recomputed. Development-detail charts and the demo load only on an explicit button click; both share one cached CSV read (cache keyed by file size + modification time; the raw DataFrame itself is never cached, and nothing is written to disk).
 

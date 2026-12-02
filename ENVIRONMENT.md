@@ -57,7 +57,8 @@ Source: `Get-CimInstance -ClassName Win32_OperatingSystem` output shared by the 
 - First screen renders from fixed reviewed constants with no CSV read; detail charts and the prediction demo load only on a button click and share one cached, fail-closed CSV read (2014 pay rows are skipped at parse time; guards stop the app on any mismatch).
 - The one-time Fold 2 parity check is hidden unless the app is launched with the environment variable `SF_PARITY_CHECK=1` (PowerShell: `$env:SF_PARITY_CHECK="1"; streamlit run app.py`). It runs once per session on an explicit click and never accesses 2014. **Status: run once by the author and passed** — all four rounded metrics matched the reviewed Fold 2 results on 37,001 validation records.
 - The app writes nothing to disk and never caches the raw DataFrame.
-- Hosting: a public demo runs on Streamlit Community Cloud from the GitHub repository. The repo's `.python-version` file (containing `3.13`) pins the cloud build to Python 3.13 — matching the verified local version — because Python 3.14 lacked prebuilt wheels for the pinned pandas and forced slow source builds. The dataset is never uploaded to the cloud; data-dependent sections show a notice there.
+- Hosting: a public demo runs on Streamlit Community Cloud from the GitHub repository. The repo's `.python-version` file (containing `3.13`) pins the cloud build to Python 3.13 — matching the verified local version — because Python 3.14 lacked prebuilt wheels for the pinned pandas and forced slow source builds.
+- Hosted-demo data: the dataset is never uploaded. Run `python export_demo_assets.py` locally (CSV present, venv active) to regenerate `assets/aggregates.json` + `assets/m1_model.joblib` — privacy-safe aggregates and fitted model coefficients only — then commit and push; the hosted demo serves its charts and prediction demo from these assets.
 
 ## Reproducibility notes
 
